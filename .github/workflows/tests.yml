@@ -17,6 +17,6 @@ jobs:
       # The lockfile resolves torch from PyPI (CUDA build, ~3 GB of nvidia wheels). CPU torch is
       # enough for the suite, so CI installs from pyproject with the CPU backend instead of
       # syncing the lock. The GPU stages are gated behind scripts/run_stages.sh and never run here.
-      - run: uv venv
+      # setup-uv with python-version already creates .venv; don't create it twice.
       - run: uv pip install --torch-backend cpu -e . pytest
       - run: uv run --no-sync pytest -q
