@@ -70,7 +70,7 @@ brute-force your way to the answer, and the poke just makes it ramble.
 
 → **[Full findings, with all the numbers](results/steering/FINDINGS.md)**
 
-### Experiment 2 — Reinforcement learning (Claim B). 🔄 In progress
+### Experiment 2 — Reinforcement learning (Claim B). ✅ Run on the paper's config, n = 1 per arm
 
 The other half of the paper, and the only part that touches *real* RL rather than a
 pre-trained model. Take a base model (Qwen-2.5-3B), fine-tune it two ways over **identical
@@ -83,9 +83,40 @@ Then run identical RL on both. The paper says the dialogue-primed model learns f
 true, the social account survives our steering result — the mechanism would be real but
 *mislocated*: it emerges in training rather than living in a steerable feature.
 
-We also do what the paper didn't: **≥3 random seeds per arm.** Their headline is an
-early-training gap, which is exactly where seed noise is largest, and they appear to report
-single runs.
+**Result (Qwen-2.5-3B, 3 arms, 250 PPO steps, the paper's teacher and prompts):** dialogue
+leads monologue by +0.04 through step 60, is caught by step 70, and finishes last — step-250
+reward 0.653 (dialogue) vs 0.671 (monologue) vs 0.661 (un-primed baseline). We reproduce the
+paper's one per-arm number (their step 40: 38 / 28; ours 37.7 / 30.4). The surviving variable
+is *priming*, not *dialogue*. This is **one seed per arm**; the paper's headline is an
+early-training gap, exactly where seed noise is largest, and a co-author has told us their
+own result is seed-sensitive. Two more seeds are costed in `docs/ROADMAP.md`.
+
+→ **[Full result](results/claimB/RESULT_faithful.md)**
+
+### Experiment 3 — Does the "society" emerge under RL? (Fig. 4). ✅ Answered on the paper's config
+
+The paper's Fig. 4: train a base model (Qwen-2.5-3B) with PPO on Countdown, rewarding
+only correctness, and watch conversational behaviours and a persona count rise over
+training. We ran it on the paper's configuration (seed 0, 250 steps, 0.10 → 0.70 accuracy)
+and judged every trace with **the paper's own judge prompts, verbatim** (they are in the v1
+supplement), under two judges, with chance-corrected agreement.
+
+**Result: the paper's curves reproduce, and here is what they are counting.** Conflict of
+perspectives rises ~1 → 9 per trace and the persona count 1.3 → 1.8 under both judges.
+Judge-free, the same traces contain **no question marks**, "we" goes 100% → 0%, and the
+second "persona" is always the `<think>`/`<answer>` split. A third rater reading the blind
+sheet by the definitions' plain sense agrees with the judge at κ ≤ 0.07. That is a
+reliability-without-validity result, not a non-replication — and it reversed our own earlier
+reading, which is recorded with the three errors that produced it.
+
+→ **[Full findings](results/emergence/FINDINGS.md)** (read §4.10–4.12 first) ·
+[2,555 rollouts + verdicts on the Hub](https://huggingface.co/datasets/mhough/sot-fig4-countdown-ppo-rollouts) ·
+[note to the authors](docs/note_to_authors.md) · [roadmap](docs/ROADMAP.md)
+
+Tooling that came out of it, all test-first: `analysis/cross_judge.py` (re-judge a published
+sample with any OpenAI-compatible or Anthropic model), `analysis/judge_agreement.py`
+(κ, ICC(3,1), ρ; NaN on constants), `analysis/human_annotation.py` (blind annotation sheet
+and scorer), `scripts/export_fig4_corpus.py` (the Hub export).
 
 ### Independent support: accuracy and "society" come apart
 
@@ -142,7 +173,10 @@ denominator.
 ## Running it
 
 ```bash
-./scripts/setup.sh                  # uv venv + torch + deps
+uv sync --group dev                 # CPU is fine for the tests and the analysis
+uv run pytest -q                    # 441 tests, ~30 s, no GPU, no API key
+
+./scripts/setup.sh                  # GPU box: uv venv + CUDA torch + deps
 
 ./scripts/run_stages.sh hook        # REQUIRED: resolve the hook point by reconstruction
 ./scripts/run_stages.sh calibrate   # REQUIRED: measure activation scales in OUR units
@@ -152,7 +186,9 @@ denominator.
 python -m rl.generate_sft           # dialogue/monologue SFT data (verified, matched)
 python -m rl.train_grpo --arm baseline --seed 42     # Gate 2: does RL learn at all?
 
-pytest tests/                       # 53 tests
+# Fig. 4 analysis, from the shipped log and judge cache (ANTHROPIC_API_KEY only for new verdicts)
+python -m analysis.cross_judge --log results/emergence/fig4_s0_final.log --source validation \
+    --primary claude-sonnet-5 --judges gemini/gemini-2.5-pro --cache results/emergence/judge_cache.jsonl
 ```
 
 Stages are **gates**. If the Countdown control doesn't reproduce ~24%, the harness is
@@ -166,10 +202,13 @@ killing your job. We learned that twice.
 
 ```
 sot/            steering: SAE loading, the hook, calibration, grading, the sweep
-rl/             the RL half: SFT data generation, GRPO training, provenance checking
-tests/          53 tests — the graders, the SAE maths, the hook, the arm-matching
-scripts/        staged runners + RunPod provisioning
-results/        raw traces (5,664 attempts) and findings
+rl/             the RL half: SFT data generation, GRPO/PPO training, the LLM judge (paper's prompts)
+analysis/       judge-free instruments (HSE), cross-judge agreement, emergence parsing, annotation
+tests/          441 tests — graders, SAE maths, the hook, arm-matching, parsers, κ/ICC, judge backends
+scripts/        staged runners, RunPod provisioning, run_status.sh, the Hub export
+results/        findings per experiment (steering/, claimB/, emergence/, qwq/) + the Fig. 4 log and judge cache
+docs/           ROADMAP, note to the authors, fidelity audit, literature review, dataset cards
+HANDOFF.md      where every result stands, with the numbers — start here if you want to continue the work
 ```
 
 ## Provenance of the artifacts

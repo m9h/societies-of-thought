@@ -10,6 +10,9 @@ __pycache__/
 # cheaply, so they are tracked.
 results/**/*.jsonl
 results/*.jsonl
+# ...except the content-addressed judge cache: it is the evidence behind FINDINGS §4.11–4.12,
+# analysis.cross_judge refuses to run without it, and scripts.export_fig4_corpus reads it.
+!results/emergence/judge_cache.jsonl
 results/**/*.npz
 results/runpod_*.json
 results/ml-intern-postmortem/

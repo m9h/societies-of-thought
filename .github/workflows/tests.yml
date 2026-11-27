@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+    branches: [main, analysis/ddm-pilot]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      # The lockfile resolves torch from PyPI (CUDA build, ~3 GB of nvidia wheels). CPU torch is
+      # enough for the suite, so CI installs from pyproject with the CPU backend instead of
+      # syncing the lock. The GPU stages are gated behind scripts/run_stages.sh and never run here.
+      - run: uv venv
+      - run: uv pip install --torch-backend cpu -e . pytest
+      - run: uv run --no-sync pytest -q

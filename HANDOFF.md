@@ -1,7 +1,9 @@
 # HANDOFF — societies-of-thought
 
 *State as of 2026-10-22. Branch `analysis/ddm-pilot`, mirrored to `main`. 441 tests pass,
-5 skipped. RunPod balance $291.02, **no pods running**. Fig. 4 corpus is public (see C4). Read §C4 first: Fig. 4 is answered on
+5 skipped — and, since 2026-11-27, from a **fresh clone** with `uv sync --group dev && uv run
+pytest` (scipy, anthropic and pytest are declared; the judge cache is tracked; CI runs the
+suite on CPU). RunPod balance $291.02, **no pods running**. Fig. 4 corpus is public (see C4). Read §C4 first: Fig. 4 is answered on
 the paper's own configuration, and the roadmap (`docs/ROADMAP.md`) now puts instrument
 validation above seeds. Literature review: `docs/literature_2026_H2.md`.*
 

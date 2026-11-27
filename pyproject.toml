@@ -1,7 +1,7 @@
 [project]
 name = "societies-of-thought"
 version = "0.1.0"
-description = "Does conversational SAE-feature steering improve reasoning off Countdown? (probe of arXiv 2601.10825)"
+description = "Adversarial replication of 'Reasoning Models Generate Societies of Thought' (arXiv 2601.10825): steering controls, RL priming, Fig. 4 emergence under the paper's own judge prompts, judge-agreement tooling"
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.4",
@@ -11,8 +11,19 @@ dependencies = [
     "huggingface-hub>=0.24",
     "datasets>=2.20",
     "numpy>=1.26",
+    "scipy>=1.11",          # analysis.hse (clustering), analysis.judge_agreement (Spearman)
+    "anthropic>=0.40",      # rl.judge default backend; gemini/openai backends need no SDK
     "math-verify>=0.5",
 ]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+# `rl`, `analysis` and `scripts` are run from the repo root (python -m ...), not installed;
+# this makes `uv run pytest` and `pytest tests/` find them the same way `python -m pytest` does.
+pythonpath = ["."]
+testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
 include = ["sot*"]
