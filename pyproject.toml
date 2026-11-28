@@ -2,6 +2,8 @@
 name = "societies-of-thought"
 version = "0.1.0"
 description = "Adversarial replication of 'Reasoning Models Generate Societies of Thought' (arXiv 2601.10825): steering controls, RL priming, Fig. 4 emergence under the paper's own judge prompts, judge-agreement tooling"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.4",

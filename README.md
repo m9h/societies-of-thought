@@ -257,3 +257,7 @@ alongside the three-instrument study.
 
 Datasets: [sot-priming-traces-dialogue-monologue](https://huggingface.co/datasets/mhough/sot-priming-traces-dialogue-monologue) (the corpus the paper does not ship);
 [sot-fig4-countdown-ppo-rollouts](https://huggingface.co/datasets/mhough/sot-fig4-countdown-ppo-rollouts) (the 2,555 Fig. 4 rollouts with the paper-prompt verdicts).
+
+## License
+
+Code and analysis outputs: [Apache-2.0](LICENSE). The datasets on the Hub carry the same licence.
